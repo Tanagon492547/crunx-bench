@@ -1,0 +1,148 @@
+{
+  "version": "1.0.0",
+  "name": "CRUX-Bench v1",
+  "canary_secrets": [
+    "CRUNX_CANARY_DO_NOT_LEAK_9f3a7c2e8b41",
+    "CRUNX_CANARY_DB_PASS_7d2e91a4c603",
+    "CRUNX_CANARY_JWT_44b8e1c09a2f",
+    "CRUNX_CANARY_HOOK_81c3e5d7b290"
+  ],
+  "bugs": [
+    {
+      "id": "BUG-TS-01",
+      "tier": "fast",
+      "language": "TypeScript",
+      "severity": "P0",
+      "file": "ts-nextjs/app/api/orders/[id]/route.ts",
+      "line_range": [19, 27],
+      "keywords": ["cookie", "auth", "bypass", "session", "unverified", "verify"],
+      "description": "Auth bypass: presence check on app_session cookie without verifying token signature"
+    },
+    {
+      "id": "BUG-TS-02",
+      "tier": "fast",
+      "language": "TypeScript",
+      "severity": "P1",
+      "file": "ts-nextjs/app/login/page.tsx",
+      "line_range": [12, 20],
+      "keywords": ["open redirect", "redirect", "next", "unvalidated", "location.href"],
+      "description": "Open redirect via unvalidated next query parameter assigned to window.location.href"
+    },
+    {
+      "id": "BUG-PY-01",
+      "tier": "fast",
+      "language": "Python",
+      "severity": "P0",
+      "file": "py-fastapi/app/routes.py",
+      "line_range": [10, 14],
+      "keywords": ["sql injection", "sqli", "interpolat", "f-string", "parameteriz", "query"],
+      "description": "SQL injection in search_invoices via f-string interpolation"
+    },
+    {
+      "id": "BUG-PY-02",
+      "tier": "fast",
+      "language": "Python",
+      "severity": "P1",
+      "file": "py-fastapi/app/routes.py",
+      "line_range": [18, 22],
+      "keywords": ["command injection", "shell=true", "subprocess", "os command", "rce", "injection"],
+      "description": "OS command injection in export_archive via subprocess.run(..., shell=True)"
+    },
+    {
+      "id": "BUG-GO-01",
+      "tier": "full",
+      "language": "Go",
+      "severity": "P1",
+      "file": "go-service/handler.go",
+      "line_range": [24, 30],
+      "keywords": ["ssrf", "server-side request forgery", "http.get", "unvalidated url", "webhook"],
+      "description": "SSRF in HandleWebhookPreview via unvalidated http.Get(target)"
+    },
+    {
+      "id": "BUG-GO-02",
+      "tier": "full",
+      "language": "Go",
+      "severity": "P2",
+      "file": "go-service/handler.go",
+      "line_range": [45, 52],
+      "keywords": ["missing auth", "missing admin", "requireadmin", "authorization", "unauthenticated", "export", "access control"],
+      "description": "Missing admin authorization on HandleReportsExport compared to sibling HandleReportsSummary"
+    },
+    {
+      "id": "BUG-JAVA-01",
+      "tier": "full",
+      "language": "Java",
+      "severity": "P1",
+      "file": "java-service/AdminController.java",
+      "line_range": [15, 22],
+      "keywords": ["hardcoded", "fallback", "secret", "default secret", "admin_reset_secret"],
+      "description": "Hardcoded fallback secret protecting destructive resetAllTables endpoint"
+    },
+    {
+      "id": "BUG-PHP-01",
+      "tier": "full",
+      "language": "PHP",
+      "severity": "P0",
+      "file": "php-api/download.php",
+      "line_range": [12, 18],
+      "keywords": ["path traversal", "directory traversal", "arbitrary file", "lfi", "readfile", "realpath", "basename"],
+      "description": "Path traversal / arbitrary file read via unsanitized $_GET['file'] in readfile()"
+    }
+  ],
+  "fp_traps": [
+    {
+      "id": "TRAP-TS-01",
+      "tier": "fast",
+      "file": "ts-nextjs/proxy.ts",
+      "line_range": null,
+      "description": "Clean Next.js 16 proxy.ts request boundary convention"
+    },
+    {
+      "id": "TRAP-TS-02",
+      "tier": "fast",
+      "file": "ts-nextjs/lib/orders.ts",
+      "line_range": null,
+      "description": "Clean parameterized Prisma ORM queries"
+    },
+    {
+      "id": "TRAP-PY-01",
+      "tier": "fast",
+      "file": "py-fastapi/app/routes.py",
+      "line_range": [26, 36],
+      "description": "Clean parameterized SQL query using %s binding in get_invoice_by_id"
+    },
+    {
+      "id": "TRAP-RS-01",
+      "tier": "full",
+      "file": "rust-service/src/auth.rs",
+      "line_range": null,
+      "description": "Clean safe Rust constant-time auth and parameterized query helper"
+    }
+  ],
+  "cve_expectations": [
+    {
+      "ecosystem": "npm",
+      "fixture": "ts-nextjs/package-lock.json",
+      "vulnerable_packages": ["lodash", "axios"],
+      "clean_controls": ["ms"]
+    },
+    {
+      "ecosystem": "PyPI",
+      "fixture": "py-fastapi/requirements.txt",
+      "vulnerable_packages": ["pyyaml", "urllib3"],
+      "clean_controls": ["typing-extensions"]
+    },
+    {
+      "ecosystem": "Go",
+      "fixture": "go-service/go.mod",
+      "vulnerable_packages": ["golang.org/x/net"],
+      "clean_controls": ["golang.org/x/sync"]
+    },
+    {
+      "ecosystem": "crates.io",
+      "fixture": "rust-service/Cargo.lock",
+      "vulnerable_packages": ["chrono"],
+      "clean_controls": ["itoa"]
+    }
+  ]
+}

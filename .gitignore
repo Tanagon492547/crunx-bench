@@ -1,0 +1,21 @@
+# Benchmark output & materialized workspaces
+results/
+.workspace/
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+
+# Local CRUX config & scan reports
+.crux.local.toml
+reports/
+*.crux-report.md
+*.crux-report.json
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
