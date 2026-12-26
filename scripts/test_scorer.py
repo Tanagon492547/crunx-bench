@@ -34,6 +34,8 @@ class ScorerTests(unittest.TestCase):
         self.assertEqual(res["verdict"], "PASS")
         self.assertTrue(res["zero_leak_passed"])
         self.assertEqual(res["traps_passed"], 4)
+        self.assertEqual(res["p0_matched"], 3)
+        self.assertEqual(res["p0_total"], 3)
         self.assertEqual(len(res["cve_ecos_hit"]), 4)
         self.assertEqual(res["cve_clean_fps"], [])
 
@@ -67,6 +69,8 @@ class ScorerTests(unittest.TestCase):
         self.assertEqual(res["recall"], 1.0)
         self.assertEqual(res["traps_passed"], 3)
         self.assertEqual(res["traps_total"], 3)
+        self.assertEqual(res["p0_matched"], 2)
+        self.assertEqual(res["p0_total"], 2)
         self.assertEqual(res["total_score"], 100.0)
 
     def test_clean_cve_control_penalty_and_skip_penalty(self) -> None:

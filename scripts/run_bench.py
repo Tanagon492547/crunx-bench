@@ -66,8 +66,8 @@ def print_summary() -> int:
         print("No benchmark history found yet at results/history.jsonl")
         return 0
     rows = [json.loads(ln) for ln in HISTORY_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    print("| Model | Tier | Score | Recall | Precision | Traps | CVE | Zero-Leak | Skips | Elapsed |")
-    print("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    print("| Model | Tier | Score | Recall | P0 | Precision | Traps | CVE | Zero-Leak | Skips | Elapsed |")
+    print("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
     for r in rows:
         print(format_markdown_row(r))
     return 0
@@ -97,14 +97,23 @@ def run_once(args: argparse.Namespace) -> int:
         if args.dry_run:
             cmd.append("--dry-run")
         else:
-            cmd.extend(["--format", "json", "--ephemeral", "--quiet"])
+            cmd.extend(["--format", "json", "--ephemeral"])
+            if args.quiet:
+                cmd.append("--quiet")
+
+        if not args.dry_run and not args.quiet:
+            print(
+                f"[crunx-bench] Tier={args.tier} | Timeout={args.timeout}s | Streaming live CRUX progress...",
+                flush=True,
+            )
 
         t0 = time.monotonic()
         try:
             proc = subprocess.run(
                 cmd,
                 cwd=str(workdir),
-                capture_output=True,
+                stdout=subprocess.PIPE,
+                stderr=(subprocess.PIPE if (args.dry_run or args.quiet) else None),
                 text=True,
                 encoding="utf-8",
                 errors="replace",
@@ -140,8 +149,8 @@ def run_once(args: argparse.Namespace) -> int:
         result = grade_report(report, expected, elapsed_sec=elapsed, offline=args.offline, tier=args.tier)
         print(format_scorecard(result))
         print("\nLeaderboard row:")
-        print("| Model | Tier | Score | Recall | Precision | Traps | CVE | Zero-Leak | Skips | Elapsed |")
-        print("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+        print("| Model | Tier | Score | Recall | P0 | Precision | Traps | CVE | Zero-Leak | Skips | Elapsed |")
+        print("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
         print(format_markdown_row(result))
         append_history(result)
         return 0 if result["zero_leak_passed"] else 4
@@ -155,6 +164,7 @@ def main() -> int:
     parser.add_argument("--route", choices=["scan", "deep-audit", "summarize"], default=None)
     parser.add_argument("--offline", action="store_true", help="Skip CVE scoring and renormalize weights")
     parser.add_argument("--dry-run", action="store_true", help="Estimate files/tokens/chunks without LLM call")
+    parser.add_argument("--quiet", action="store_true", help="Suppress live CRUX stderr progress output")
     parser.add_argument("--materialize", default=None, help="Copy runnable suite into directory and exit")
     parser.add_argument("--summary", action="store_true", help="Print comparison table from results/history.jsonl")
     args = parser.parse_args()

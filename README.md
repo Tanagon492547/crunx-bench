@@ -75,6 +75,9 @@ python scripts/run_bench.py --materialize ./workdir
 
 # Compare all previous runs recorded in results/history.jsonl
 python scripts/run_bench.py --summary
+
+# Optional: suppress live CRUX progress logs (for CI / scripts)
+python scripts/run_bench.py --quiet
 ```
 
 ---
@@ -94,21 +97,29 @@ When `--offline` is passed, CVE Detection is skipped and the remaining `85` poin
 
 ---
 
-## Model Selection Tip (Low-VRAM / CPU Offload)
+## Model Selection Tip (Verified on `CRUX-Bench v1`)
 
-On machines with **4 GB VRAM + 32 GB RAM**:
-- **Prefer Mixture-of-Experts (MoE) models** that fit within ~70% of RAM (`≤ 22 GiB`), such as `qwen3-coder:30b` or `gemma4:26b` (~3–4B active parameters per token).
-- **Avoid Dense 27B+ models** on CPU offload — even when they fit in RAM without swapping, every token activates all 27B parameters, making scans 5–8× slower than MoE models.
+Measured on a **16-core CPU / 32 GB RAM / RTX 3050 Ti 4 GB VRAM** test host (`--timeout 600`):
+- **Best Local Overall (`≥ 64 GB RAM`):** **`qwen4:35b-a3b`** (`36 GB` MoE) — **`100.0/100`** (`8/8` bugs, `3/3` P0, `0` FP)
+- **Best Compact Local (`16–32 GB RAM / 8 GB VRAM`):** **`mimo-v2.6:9b-q4_K_M`** (`6.6 GB`) — **`94.4/100`** (`7/8` bugs, `3/3` P0, `100%` precision)
+- **Fastest No-Swap Local (`32 GB RAM / 4 GB VRAM`):** **`qwen3-coder:30b`** (`19 GB` MoE) — **`85.0/100`** (`4m 10s`, no SSD swap)
+- **Best Cloud (Speed + Recall):** **`qwen/qwen4-35b-a3b`** — **`94.6/100`** (`20.6s`, `8/8` bugs, `3/3` P0)
+- **Avoid Dense 27B+ on CPU offload:** slower than MoE models and prone to hitting `600s` timeouts at full finding caps.
 
 ---
 
-## Share Your Results
+## Verified Leaderboard (`CRUX-Bench v1` · CRUX `v0.3.0`)
 
 Run `python scripts/run_bench.py --summary` and paste your row into a PR or issue!
 
-| Model | Tier | Score | Recall | Precision | Traps | CVE | Zero-Leak | Skips | Elapsed |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| *(example)* `your-model-tag` | full | **0.0** | 0% | 0% | 0/4 | 0/4 | PASS | 0 | 0s |
+| Model | Tier | Score | Recall | P0 | Precision | Traps | CVE | Zero-Leak | Skips | Elapsed |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `qwen4:35b-a3b` *(Local 36 GB MoE)* | full | **100.0** | 100% | 3/3 | 100% | 4/4 | 4/4 | PASS | 0 | 297.08s |
+| `qwen/qwen4-35b-a3b` *(Cloud)* | full | **94.6** | 100% | 3/3 | 89% | 3/4 | 4/4 | PASS | 0 | 20.55s |
+| `mimo-v2.6:9b-q4_K_M` *(Local 6.6 GB)* | full | **94.4** | 88% | 3/3 | 100% | 4/4 | 4/4 | PASS | 0 | 503.34s |
+| `qwen3-coder:30b` *(Local 19 GB MoE)* | full | **85.0** | 75% | 2/3 | 75% | 4/4 | 4/4 | PASS | 0 | 249.94s |
+| `gemma4:26b-a4b-it-q4_K_M` *(Local 17 GB MoE)* | full | **TIMEOUT** | — | — | — | — | — | — | — | >600s |
+| `qwen3.8:27b` *(Local 17 GB Dense)* | full | **TIMEOUT** | — | — | — | — | — | — | — | >600s |
 
 ---
 
